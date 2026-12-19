@@ -1,50 +1,42 @@
-# FizyoOyun (fizyoProje) 🎮🩺
+# FizyoOyun 🎮🩺
 
-**FizyoOyun**, çocukların (özellikle serebral palsi ve motor beceri gelişimi desteğine ihtiyaç duyan çocukların) fizik tedavi ve kas gelişimi egzersizlerini oyunlaştırarak daha keyifli ve sürdürülebilir hale getirmek amacıyla **Flutter** ile geliştirilmiş bir mobil rehabilitasyon uygulamasıdır.
-
----
+**FizyoOyun**, serebral palsi veya ince motor gelişim geriliği yaşayan çocukların günlük el ve bilek fizik tedavi egzersizlerini oyunlaştırarak eğlenceli ve sürdürülebilir hâle getiren, **Flutter** ile geliştirilmiş çevrimdışı bir Android mobil rehabilitasyon uygulamasıdır.
 
 ## 🎯 Projenin Amacı
 
-Fizik tedavi süreçleri çocuklar için zamanla tekrarlayıcı ve yorucu hale gelebilmektedir. FizyoOyun, temel el, bilek ve üst ekstremite egzersizlerini kamera tabanlı hareket takibi ve renkli oyun mekanikleriyle birleştirerek çocukların tedaviye olan motivasyonunu artırmayı ve gelişim süreçlerini takip etmeyi hedefler.
+Evde yapılan fizik tedavi egzersizleri çocuklar için zamanla sıkıcı ve tekrarlayıcı hâle gelebilir. FizyoOyun, telefonun ön kamerasından **cihaz içi 21 noktalı el takibi (MediaPipe)** kullanarak parmak açma-kapama, bilek yönlendirme, başparmak kıskaç ve iki el koordinasyonu egzersizlerini 4 farklı oyuna dönüştürür; gelişimi haftalık grafikler ve fizyoterapist özetiyle ölçülebilir hâle getirir.
 
----
+## 🕹️ Terapi Oyunları
 
-## ✨ Öne Çıkan Özellikler
+1. **Mercan Resifi (Parmak Açma-Kapama & El-Göz Koordinasyonu):** Seçilebilir 4 deniz karakteriyle (*Nemo, Dori, Mercan, Zümrüt*) elini açıp kapatarak sağdan gelen parlayan incileri toplama.
+2. **Uzay Roketi & Gezegenler (Saf Bilek Direksiyonu):** Seçilebilir 4 uzay aracıyla (*Kızıl Yıldız, Turbo Şimşek, Zümrüt UFO, Galaksi Kâşifi*) hiçbir düğmeye dokunmadan yalnızca bilek eğimiyle gezegenler arasından geçip yıldız toplama ve meteorlardan kaçma.
+3. **Sihirli Balon Karnavalı (Başparmak & Kıskaç Kavrama):** Yalnızca başparmak ve işaret parmağını açıp kapatarak yükselen balonları patlatma.
+4. **Gökkuşağı Sandığı (İki El / Bimanual Koordinasyon):** İki eli aynı anda açarak gökkuşağını tamamlama ve hazine sandığını açma.
 
-* **Kamera Tabanlı Hareket Takibi:** El ve bilek hareketlerini algılayarak oyun içi kontrolleri (roket yönlendirme, çiçek sulama, balon/balık yakalama vb.) egzersize dönüştürür.
-* **Çift El (Bimanual) Modu:** İki elin koordineli çalışmasını destekleyen egzersiz seçenekleri sunar.
-* **Oyunlaştırma ve Ödül Sistemi:** Günlük egzersizlerin tamamlanmasına bağlı olarak yıldız kazanma ve seviye atlama mekanizması içerir.
-* **Gelişim Takibi ve Grafikler:** Kullanıcının egzersiz geçmişini yerel olarak kaydeder ve ilerlemeyi görsel grafiklerle sunar.
-* **Kullanıcı Dostu Yönergeler:** Her oyun öncesinde çocuğun ve ebeveynin hareketi doğru yapabilmesi için anlaşılır yönlendirmeler sağlar.
+## ✨ Öne Çıkan Klinik ve Erişilebilirlik Özellikleri
 
----
-
-## 🗺️ Oyun Seviyeleri ve Egzersiz Temaları
-
-Uygulama, egzersizlerin monotonlaşmasını önlemek için aşamalı olarak açılan farklı temalardan oluşur:
-
-1. **Seviye 1 – Güneşli Gökyüzü:** Temel hareketlere alışma ve seçilebilir kuş karakterleriyle ısınma egzersizleri.
-2. **Seviye 2 – Sihirli Orman:** Kas kontrolünü artırmaya yönelik 1–2 saniyelik sabit tutma (hold) mekanikli çiçek sulama egzersizleri.
-3. **Seviye 3 – Galaksi Macerası:** Bilek hareketleriyle uzay roketi yönlendirme egzersizi.
-4. **Seviye 4 – Gökkuşağı Adası:** İleri düzey koordinasyon ve odaklanma odaklı mini oyunlar.
-
----
+- **Kamerayla Kişisel El Kalibrasyonu:** Her çocuğun yumruk (kapalı) ve en açık el sınırlarını ön kamerayla ölçüp kaydeder; geçmiş ölçümleri ilerleme grafiğinde tutar ve oyun hedeflerini çocuğun sınırına uyarlar.
+- **Sağ El / Sol El / İki El Gelişim Grafikleri:** Pazartesi–Pazar gerçek tarihli egzersiz süresi ve el açıklığı grafikleri; **Tümü, Sağ El, Sol El ve İki El** filtreleri ve tek dokunuşla kopyalanabilen **Fizyoterapist Raporu**.
+- **Erişilebilirlik & Güvenlik:** 30 sn oyun öncesi el ısıtma, **CVI Yüksek Kontrast Modu**, **Ataksi (El Titremesi) Yumuşatma Filtresi**, **Koyu Tema (Gece Modu)** ve seans sonu yorgunluk/ağrı (RPE) bildirimi.
+- **Başarıya Bağlı Seviye Sistemi:** 0 yıldız ve Seviye 1'den başlayarak hedef tekrarlar tamamlandıkça yeni dünyalar (*Mercan Resifi → Sihirli Orman → Galaksi Macerası → Gökkuşağı Adası → Şampiyonlar Zirvesi*) açılır.
+- **Tamamen Çevrimdışı & Kalıcı Veri:** Tüm seanslar, kalibrasyon geçmişi ve kullanıcı tercihleri cihaz içi **SQLite** veritabanında saklanır.
 
 ## 🛠️ Kullanılan Teknolojiler
 
-* **Framework:** Flutter
-* **Programlama Dili:** Dart
-* **Platform:** Android
-* **Veri Saklama:** Yerel veritabanı / kalıcı ilerleme kaydı
-* **Donanım Entegrasyonu:** Cihaz kamerası (Android kamera izinleri ile)
+- **Framework & Dil:** Flutter / Dart
+- **Platform:** Android
+- **El Takibi & Kamera:** `camera`, `hand_landmarker` (on-device MediaPipe)
+- **Yerel Veritabanı:** `sqflite`, `path`
+- **Uygulama İkonu:** `flutter_launcher_icons`
 
----
+## 📄 Proje Spesifikasyonu
+
+Detaylı kapsam, ekran akışları, kabul ölçütleri (`K1–K5`) ve sürüm geçmişi için kök dizindeki [`SPEC.md`](SPEC.md) dosyasına bakabilirsiniz.
 
 ## 🚀 Kurulum ve Çalıştırma
 
-Projeyi yerel ortamınızda çalıştırmak için:
-
-1. Repoyu klonlayın:
-   ```bash
-   git clone [https://github.com/ziynetlidya-tech/fizyoProje.git](https://github.com/ziynetlidya-tech/fizyoProje.git)
+```bash
+git clone [https://github.com/ziynetlidya-tech/FizyoOyun.git](https://github.com/ziynetlidya-tech/FizyoOyun.git)
+cd FizyoOyun
+flutter pub get
+flutter run
