@@ -5173,7 +5173,9 @@ Future<FatigueLevel?> showFatigueDialog(BuildContext context) {
   );
 }
 
-class ProgressPage extends StatelessWidget {
+enum _HandFilter { all, right, left, bimanual }
+
+class ProgressPage extends StatefulWidget {
   final List<ExerciseSession> sessions;
   final int dailyTargetMinutes;
   final UserAgeGroup ageGroup;
@@ -5191,26 +5193,84 @@ class ProgressPage extends StatelessWidget {
     required this.calibrationHistory,
   });
 
-  void _showTherapistReport(BuildContext context) {
-    final totalSec = sessions.fold(0, (s, e) => s + e.durationSeconds);
-    final totalReps = sessions.fold(0, (s, e) => s + e.repetitions);
-    final avgRom = sessions.isEmpty
+  @override
+  State<ProgressPage> createState() => _ProgressPageState();
+}
+
+class _ProgressPageState extends State<ProgressPage> {
+  _HandFilter _selectedFilter = _HandFilter.all;
+
+  String _filterLabel(_HandFilter f) {
+    switch (f) {
+      case _HandFilter.all:
+        return 'Tümü';
+      case _HandFilter.right:
+        return 'Sağ El';
+      case _HandFilter.left:
+        return 'Sol El';
+      case _HandFilter.bimanual:
+        return 'İki El';
+    }
+  }
+
+  List<ExerciseSession> get _filteredSessions {
+    switch (_selectedFilter) {
+      case _HandFilter.all:
+        return widget.sessions;
+      case _HandFilter.right:
+        return widget.sessions
+            .where((s) => !s.isBimanual && s.hand == ActiveHand.right)
+            .toList();
+      case _HandFilter.left:
+        return widget.sessions
+            .where((s) => !s.isBimanual && s.hand == ActiveHand.left)
+            .toList();
+      case _HandFilter.bimanual:
+        return widget.sessions.where((s) => s.isBimanual).toList();
+    }
+  }
+
+  void _showTherapistReport(
+    BuildContext context,
+    List<ExerciseSession> activeSessions,
+  ) {
+    final totalSec = activeSessions.fold(0, (s, e) => s + e.durationSeconds);
+    final totalReps = activeSessions.fold(0, (s, e) => s + e.repetitions);
+    final avgRom = activeSessions.isEmpty
         ? 0
-        : (sessions.fold(0.0, (s, e) => s + e.maxRangePercent) /
-                  sessions.length)
+        : (activeSessions.fold(0.0, (s, e) => s + e.maxRangePercent) /
+                  activeSessions.length)
               .round();
-    final painCount = sessions
+    final painCount = activeSessions
         .where((e) => e.fatigue == FatigueLevel.painOrTired)
         .length;
+
+    final rightSessions = widget.sessions
+        .where((s) => !s.isBimanual && s.hand == ActiveHand.right)
+        .toList();
+    final leftSessions = widget.sessions
+        .where((s) => !s.isBimanual && s.hand == ActiveHand.left)
+        .toList();
+    final bimanualSessions = widget.sessions
+        .where((s) => s.isBimanual)
+        .toList();
+
+    int avgOf(List<ExerciseSession> list) => list.isEmpty
+        ? 0
+        : (list.fold(0.0, (s, e) => s + e.maxRangePercent) / list.length)
+              .round();
 
     final reportText =
         '''FizyoOyun Haftalık Fizyoterapist Özeti
 Tarih: ${formatTurkishTodayDate(DateTime.now())}
-Profil: ${ageGroup == UserAgeGroup.child ? 'Çocuk' : 'Yetişkin'} (Seviye $currentLevel)
-Toplam Seans: ${sessions.length}
+Profil: Çocuk (Seviye ${widget.currentLevel}) • Filtre: ${_filterLabel(_selectedFilter)}
+Toplam Seans: ${activeSessions.length}
 Toplam Egzersiz Süresi: ${formatDuration(totalSec)}
 Toplam Tekrar: $totalReps
 Ortalama Maks. El Açıklığı (ROM): %$avgRom
+Sağ El: ${rightSessions.length} seans (Ort. %${avgOf(rightSessions)})
+Sol El: ${leftSessions.length} seans (Ort. %${avgOf(leftSessions)})
+İki El: ${bimanualSessions.length} seans (Ort. %${avgOf(bimanualSessions)})
 Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
 
     showDialog<void>(
@@ -5245,6 +5305,7 @@ Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final now = DateTime.now();
     final DateTime monday = DateTime(
       now.year,
@@ -5257,11 +5318,12 @@ Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
     );
     final int todayIndex = now.weekday - 1;
 
+    final List<ExerciseSession> activeSessions = _filteredSessions;
     final List<int> dailySeconds = [];
     final List<double> dailyOpenness = [];
 
     for (final day in weekDays) {
-      final daySessions = sessions.where(
+      final daySessions = activeSessions.where(
         (s) =>
             s.date.year == day.year &&
             s.date.month == day.month &&
@@ -5283,9 +5345,12 @@ Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
     }
 
     final int maxSec = dailySeconds.fold(60, math.max);
+    final String filterTag = _selectedFilter == _HandFilter.all
+        ? 'Tüm Eller'
+        : _filterLabel(_selectedFilter);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
+      backgroundColor: isDark
           ? const Color(0xFF0F172A)
           : const Color(0xFFF8FAFC),
       appBar: AppBar(
@@ -5322,8 +5387,46 @@ Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
             ),
           ),
           const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _HandFilter.values.map((filter) {
+                final bool selected = _selectedFilter == filter;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(
+                      _filterLabel(filter),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: selected
+                            ? Colors.white
+                            : (isDark
+                                  ? const Color(0xFFE2E8F0)
+                                  : const Color(0xFF1E293B)),
+                      ),
+                    ),
+                    selected: selected,
+                    selectedColor: const Color(0xFF0D9488),
+                    backgroundColor: isDark
+                        ? const Color(0xFF1E293B)
+                        : Colors.white,
+                    side: BorderSide(
+                      color: selected
+                          ? const Color(0xFF0D9488)
+                          : (isDark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFCBD5E1)),
+                    ),
+                    onSelected: (_) => setState(() => _selectedFilter = filter),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 12),
           FilledButton.tonalIcon(
-            onPressed: () => _showTherapistReport(context),
+            onPressed: () => _showTherapistReport(context, activeSessions),
             icon: const Icon(Icons.medical_information_outlined),
             label: const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
@@ -5334,8 +5437,9 @@ Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
           ),
           const SizedBox(height: 16),
           _WeeklyDurationChartCard(
-            title: 'Bu Haftanın Egzersiz Süresi',
-            subtitle: 'Pazartesi–Pazar • Günlük hedef: $dailyTargetMinutes dk',
+            title: 'Bu Haftanın Egzersiz Süresi ($filterTag)',
+            subtitle:
+                'Pazartesi–Pazar • Günlük hedef: ${widget.dailyTargetMinutes} dk',
             labels: kTurkishDaysShort,
             todayIndex: todayIndex,
             secondsList: dailySeconds,
@@ -5344,8 +5448,8 @@ Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
           ),
           const SizedBox(height: 16),
           _WeeklyPercentChartCard(
-            title: 'Bu Haftanın El Açıklığı İlerlemesi (%)',
-            subtitle: 'Günlük maksimum hareket açıklığı ortalaması',
+            title: 'Bu Haftanın El Açıklığı İlerlemesi ($filterTag)',
+            subtitle: 'Günlük maksimum hareket açıklığı ortalaması (%)',
             labels: kTurkishDaysShort,
             todayIndex: todayIndex,
             values: dailyOpenness,
@@ -5353,34 +5457,38 @@ Ağrı / Aşırı Yorgunluk Bildirimi: $painCount seans''';
           ),
           const SizedBox(height: 16),
           _CalibrationRangeChartCard(
-            calibration: calibration,
-            history: calibrationHistory,
+            calibration: widget.calibration,
+            history: widget.calibrationHistory,
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Tamamlanan Seanslar',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          Text(
+            'Tamamlanan Seanslar ($filterTag)',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
-          if (sessions.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+          if (activeSessions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                'Henüz tamamlanmış seans yok. Oyun Adası’ndan ilk macerana başla!',
+                _selectedFilter == _HandFilter.all
+                    ? 'Henüz tamamlanmış seans yok. Oyun Adası’ndan ilk macerana başla!'
+                    : '$filterTag için henüz tamamlanmış seans yok.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF64748B)),
+                style: const TextStyle(color: Color(0xFF64748B)),
               ),
             ),
-          ...sessions.map(
+          ...activeSessions.map(
             (s) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: ListTile(
-                tileColor: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF1E293B)
-                    : Colors.white,
+                tileColor: isDark ? const Color(0xFF1E293B) : Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  side: BorderSide(
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
+                  ),
                 ),
                 leading: const CircleAvatar(
                   backgroundColor: Color(0xFFE6F4F1),
@@ -5916,14 +6024,14 @@ class DailyGuidePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _GuideCard(
-            icon: Icons.person,
+            icon: Icons.family_restroom_rounded,
             color: const Color(0xFFD97706),
             bgColor: const Color(0xFFFEF3C7),
-            title: 'Yetişkinler (El / İnme Sonrası Rehabilitasyon)',
+            title: 'Ebeveyn & Ev Egzersizi İpuçları',
             bullets: const [
-              'Günlük hedef: Günde 30–45 dakika (veya gün içine yayılmış 3–4 kez 10–20 tekrar).',
-              'Hareket kalitesi: Hız yerine el ve bileği ağrısız en geniş açıda kontrollü hareket ettirmeye odaklanın.',
-              'Yorgunluk takibi: Seans sonu RPE sorusunda ağrı/aşırı yorgunluk bildiriyorsanız dinlenip fizyoterapistinize bilgi verin.',
+              'Hareket kalitesi: Hız yerine çocuğun elini ve bileğini ağrısız en geniş açıda kontrollü hareket ettirmesine odaklanın.',
+              'İki el ve tek el dengesi: Fizyoterapistin önerisine göre Sağ El, Sol El ve İki El (Gökkuşağı Sandığı) oyunlarını dönüşümlü oynatın.',
+              'Yorgunluk takibi: Seans sonu sorusunda ağrı veya aşırı yorgunluk seçildiyse mola verip fizyoterapistinize bilgi verin.',
             ],
           ),
           const SizedBox(height: 16),
